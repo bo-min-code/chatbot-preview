@@ -8,3 +8,7 @@
 !/lib/
 !/lib/rag_openai.py
 !/lib/sample.py
+!/lib/guide_index.py
+!/requirements.txt
+!/tests/
+!/tests/test_guide_index.py

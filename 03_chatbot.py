@@ -1,13 +1,11 @@
 from dotenv import load_dotenv
 import streamlit
 from streamlit.runtime.scriptrunner import get_script_run_ctx
+from lib.guide_index import PROJECT_DIR, index_ready
 from lib.rag_openai import get_ai_response
 
-# python -m install --upgrade pip
-# pip install langchain langchain_core langchain_community langchain_chroma langchain_core langchain_openai streamlit python-dotenv
-
 # 환경변수를 불러옴
-load_dotenv()
+load_dotenv(PROJECT_DIR / ".env")
 
 
 def _get_session_id():
@@ -16,6 +14,10 @@ def _get_session_id():
 
 streamlit.set_page_config(page_title="챗봇", page_icon="🤖")
 streamlit.title("🤖 챗봇")
+
+if not index_ready():
+    streamlit.warning("문서 색인이 준비되지 않았습니다. 02_wordfileIntoChroma.py를 먼저 실행하세요.")
+    streamlit.stop()
 
 if 'message_list' not in streamlit.session_state:
     streamlit.session_state.message_list = []

@@ -1,104 +1,39 @@
-공개용 초안입니다. 사용 전 프로젝트 루트에 docs와 words 폴더를 만들고, docs에 사용할 PDF를 넣으세요. .env.example을 .env로 복사하고 자신의 키를 입력하세요. 문서 본문은 임베딩 및 답변 생성 시 OpenAI API로 전송됩니다.
+# Chatbot Preview
 
-# 하나씩 테스트.
+PDF 매뉴얼을 DOCX로 변환하고 Chroma에 색인한 뒤 Streamlit에서 한국어로 질문할 수 있습니다. 문서 본문은 임베딩과 답변 생성 시 OpenAI API로 전송됩니다.
 
-## 1. PDF 파일 Word로 변환
-##
-```cmd
+## 설치와 로컬 키 설정
 
-python -m venv venv
-./venv/Scripts/activate.ps1
-python.exe -m pip install --upgrade pip
-pip install pywin32
-python 01_pdf2word.py
-```
-#### 동작 배경 : `Microsoft word`로 PDF 파일을 열어 docx 파일로 `다른이름으로 저장" 하는 기능을 여러번 반복 수행
-#### 실행 조건 : 
-####            0) windows 컴퓨터이고, Microsoft Word 설치 되어있어야함.
-####            1) "docs" 폴더에 "*.pdf" 로 된 파일 존재.
-####            2) 비어있는 "words" 폴더
-####
-### 
- 
+프로젝트 루트에서 Python 3.13 가상환경을 만들고 의존성을 설치합니다. PDF 변환에는 Windows와 Microsoft Word가 필요합니다. 준비된 DOCX가 있으면 변환 단계를 건너뛸 수 있습니다.
 
-
-## 2. Word파일 `Chroma`에 임베딩해서 저장.
-# 02 Word into Chroma
-##
-```cmd
-
-python -m venv venv
-./venv/Scripts/activate.ps1
-python.exe -m pip install --upgrade pip
-pip install langchain_openai langchain_chroma langchain_community langchain_text_splitters python-dotenv docx2txt
-python 02_wordfileIntoChroma.py
-
-```
-#### 동작 배경 : docx 파일을 chunk로(1500자) 잘라서 임베딩 후 `Chroma`에 넣음
-#### 실행 조건 : 
-####            1) `docs` 폴더에 `*.docx` 로 된 파일 존재
-####            2) `chroma`폴더가 이미 있을 경우 데이터 중복으로 들어갈 수 있음. 충돌 날 가능성 있으므로 `chroma`폴더 삭제 후 실행 추천
-####            3) `chroma` 중복 key 판별은 `ids` 항목임 (`filename + index`)
-####
-###
- 
-
-
-## 3. RAG Chatbot 실행
-##
-```cmd
-
-python -m venv venv
-./venv/Scripts/activate.ps1
-python.exe -m pip install --upgrade pip
-pip install langchain langchain_core langchain_community langchain_chroma langchain_core langchain_openai streamlit python-dotenv
-
-# streamlit run 03_chatbot.py
-
-```
-#### 동작 배경 : streamlit 프로그램으로 입력받은 사용자 질문을 `GPT-4o` 모델이 대답.
-#### 실행 조건 : 
-####            1) `chroma`폴더에 사전 준비된 문서가 있어야함. 없을 경우 `02_wordfileIntoChroma` 프로그램을 실행.
-####
-####
-###
-
-----------------------------------
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
-# 전체 테스트
-## 프로젝트 가상 머신 설정 venv
-```cmd
-python.exe -m venv venv 
-./venv/Scripts/activate.ps1
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-## 전체 테스트를 위한 all pip install 전체 (venv)상태에서 실행
-```cmd
-python.exe -m pip install --upgrade pip
+macOS 또는 Linux에서는 가상환경을 만든 뒤 다음 명령을 사용합니다.
 
-### 설치 대략 10분?(Mobile 1Mbps)
-pip install pywin32 langchain_text_splitters docx2txt langchain langchain_core langchain_community langchain_chroma langchain_core langchain_openai streamlit python-dotenv
+```sh
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+(umask 077; test -e .env || cp .env.example .env)
+chmod 600 .env
 ```
 
-## 1. PDF 파일 Word로 변환
-```cmd
-### 대충 5분
-python 01_pdf2word.py
-```
-  
+로컬 사용자만 접근 가능한 폴더에서 작업하고, .env의 OPENAI_API_KEY에 본인의 키를 입력하세요. 저장소에는 빈 .env.example만 포함합니다. ZIP으로 공유할 때에는 현재 커밋의 공개 파일만 담도록 다음 명령을 사용하세요.
 
-## 2. Word파일 `Chroma`에 임베딩해서 저장.
-### 대충 2분
-```cmd
-python 02_wordfileIntoChroma.py
+```sh
+git archive -o chatbot-preview.zip HEAD
 ```
 
-## 3. RAG Chatbot 실행
-```cmd 
-streamlit run 03_chatbot.py 
-```
+## 실행
+
+1. 프로젝트 루트에 docs와 words 폴더를 만듭니다. PDF는 docs에 넣고 Windows에서 `python 01_pdf2word.py`를 실행합니다. 기존 DOCX는 words에 바로 넣습니다.
+2. `python 02_wordfileIntoChroma.py`로 words의 DOCX를 chroma에 색인합니다. 완료 로그에서 저장된 파일과 조각 수를 확인합니다.
+3. `python -m streamlit run 03_chatbot.py`로 챗봇을 엽니다. 인덱스가 없거나 비어 있으면 화면에 색인 안내가 표시됩니다.
+
+## 로컬 확인
+
+`python -m unittest discover -s tests`로 키 없이 색인 상태 검사를 실행합니다.
