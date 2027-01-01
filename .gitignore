@@ -1,0 +1,10 @@
+*
+!/.gitignore
+!/.env.example
+!/readme.md
+!/01_pdf2word.py
+!/02_wordfileIntoChroma.py
+!/03_chatbot.py
+!/lib/
+!/lib/rag_openai.py
+!/lib/sample.py
