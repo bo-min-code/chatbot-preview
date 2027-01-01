@@ -1,23 +1,24 @@
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder, FewShotChatMessagePromptTemplate
-from langchain.chains import create_history_aware_retriever, create_retrieval_chain
-from langchain.chains.combine_documents import create_stuff_documents_chain
+from langchain_classic.chains import create_history_aware_retriever, create_retrieval_chain
+from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_chroma import Chroma
 from langchain_core.chat_history import BaseChatMessageHistory
 from langchain_core.runnables.history import RunnableWithMessageHistory
 from langchain_community.chat_message_histories import ChatMessageHistory
 
+from lib.guide_index import COLLECTION_NAME, INDEX_DIR
 from lib.sample import fewshot_examples
 
 import io
 import logging
 
 # 로그 생성
-logger = logging.getLogger()
+logger = logging.getLogger(__name__)
 
 # 로그의 레벨
-logger.setLevel(logging.DEBUG)
+logger.setLevel(logging.INFO)
 
 # log 출력 형식
 formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
@@ -44,14 +45,13 @@ def get_session_history(session_id: str) -> BaseChatMessageHistory:
 
 # Vector Store Retriever
 def get_retriever():
-    # RDB 테이블명과 같은 개념
-    COLLECTION_NAME = 'chroma-guide001' # index 가이드 라인
     EMBEDDING = OpenAIEmbeddings(model='text-embedding-3-large')
         
     vector_store = Chroma(
         collection_name=COLLECTION_NAME,
         embedding_function=EMBEDDING,
-        persist_directory="./chroma",
+        persist_directory=str(INDEX_DIR),
+        create_collection_if_not_exists=False,
         # other params...
     )
 

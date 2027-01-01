@@ -1,0 +1,11 @@
+chromadb==1.5.9
+docx2txt==0.10
+langchain-chroma==1.2.0
+langchain-classic==1.1.0
+langchain-community==0.4.2
+langchain-core==1.9.8
+langchain-openai==1.8.11
+langchain-text-splitters==1.2.0
+python-dotenv==1.2.5
+streamlit==1.69.0
+pywin32==311; sys_platform == "win32"
